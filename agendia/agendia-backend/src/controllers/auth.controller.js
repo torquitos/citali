@@ -39,4 +39,25 @@ const changePassword = async (req, res, next) => {
   }
 };
 
-module.exports = { login, register, getMe, changePassword };
+const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    const result = await authService.forgotPassword(email);
+    success(res, result, 'Solicitud de recuperación procesada');
+  } catch (error) {
+    next(error);
+  }
+};
+
+const resetPassword = async (req, res, next) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+    const result = await authService.resetPassword(token, password);
+    success(res, result, 'Contraseña restablecida exitosamente');
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { login, register, getMe, changePassword, forgotPassword, resetPassword };

@@ -81,4 +81,50 @@ const changePassword = async (usuarioId, oldPassword, newPassword) => {
   return { message: 'Contraseña actualizada exitosamente' };
 };
 
-module.exports = { login, register, getMe, changePassword };
+const crypto = require('crypto');
+
+const forgotPassword = async (email) => {
+  const usuario = await Usuario.findOne({ where: { email } });
+  if (!usuario) {
+    return { message: 'Si el email existe, recibirás instrucciones para restablecer tu contraseña.' };
+  }
+
+  const token = crypto.randomBytes(32).toString('hex');
+  const expires = new Date(Date.now() + 3600000);
+
+  usuario.resetPasswordToken = token;
+  usuario.resetPasswordExpires = expires;
+  await usuario.save();
+
+  const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password/${token}`;
+
+  console.log(`[DEV] Token de recuperación para ${email}: ${token}`);
+  console.log(`[DEV] URL: ${resetUrl}`);
+
+  return {
+    message: 'Si el email existe, recibirás instrucciones para restablecer tu contraseña.',
+    ...(process.env.NODE_ENV === 'development' && { resetToken: token, resetUrl }),
+  };
+};
+
+const resetPassword = async (token, newPassword) => {
+  const usuario = await Usuario.findOne({
+    where: {
+      resetPasswordToken: token,
+      resetPasswordExpires: { [require('sequelize').Op.gt]: new Date() },
+    },
+  });
+
+  if (!usuario) {
+    throw ApiError.badRequest('El token es inválido o ha expirado');
+  }
+
+  usuario.password = await encriptar(newPassword);
+  usuario.resetPasswordToken = null;
+  usuario.resetPasswordExpires = null;
+  await usuario.save();
+
+  return { message: 'Contraseña restablecida exitosamente' };
+};
+
+module.exports = { login, register, getMe, changePassword, forgotPassword, resetPassword };

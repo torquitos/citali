@@ -39,7 +39,7 @@ const listar = async ({ q, page = 1, limit = 10 } = {}) => {
     subQuery: false,
   });
 
-  const [{ count: totalCount }] = await Cliente.findAndCountAll({ where });
+  const { count: totalCount } = await Cliente.findAndCountAll({ where });
 
   return {
     data: rows,
