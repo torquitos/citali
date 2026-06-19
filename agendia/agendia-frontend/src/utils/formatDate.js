@@ -20,3 +20,8 @@ export const formatDateInput = (date) => {
   if (!date) return '';
   return format(typeof date === 'string' ? parseISO(date) : date, 'yyyy-MM-dd');
 };
+
+export const formatDateShort = (date) => {
+  if (!date) return '';
+  return format(typeof date === 'string' ? parseISO(date) : date, 'dd/MM/yyyy');
+};

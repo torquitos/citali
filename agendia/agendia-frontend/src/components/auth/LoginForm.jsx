@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../ui/Button'
 import { useAuth } from '../../hooks/useAuth'
+import { loginApi } from '../../api/auth.api'
 
 export default function LoginForm() {
   const [email, setEmail] = useState('admin@agendia.com')
-  const [password, setPassword] = useState('')
+  const [password, setPassword] = useState('Admin123!')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const { login } = useAuth()
@@ -22,29 +23,21 @@ export default function LoginForm() {
 
     setLoading(true)
 
-    // Simulación de login — se conectará con la API real después
-    setTimeout(() => {
-      if (email === 'admin@agendia.com' && password === 'admin') {
-        login(
-          { id: 1, nombre: 'Administrador', email: 'admin@agendia.com', rol: 'admin' },
-          'mock-token-agendia-2026'
-        )
-        navigate('/dashboard')
-      } else if (email === 'dr@agendia.com' && password === '1234') {
-        login(
-          { id: 2, nombre: 'Dr. Juan Pérez', email: 'dr@agendia.com', rol: 'profesional' },
-          'mock-token-agendia-2026'
-        )
-        navigate('/dashboard')
-      } else {
-        setError('Credenciales incorrectas')
-        setLoading(false)
-      }
-    }, 800)
+    try {
+      const response = await loginApi(email, password)
+      const { token, usuario } = response.data.data
+      login(usuario, token)
+      navigate('/dashboard')
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Error al iniciar sesión'
+      setError(msg)
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-surface rounded-xl shadow-sm border border-gray-200 p-6 space-y-4">
+    <form onSubmit={handleSubmit} className="bg-surface rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 space-y-4">
       <div className="text-center mb-2">
         <h2 className="text-lg font-semibold text-text">Iniciar sesión</h2>
         <p className="text-sm text-text-secondary">Ingresa tus credenciales</p>
@@ -57,7 +50,7 @@ export default function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="user@email.com"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-text placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-text placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
         />
       </div>
 
@@ -68,12 +61,12 @@ export default function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="********"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-text placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm text-text placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
         />
       </div>
 
       {error && (
-        <div className="bg-red-50 text-danger text-sm px-3 py-2 rounded-lg">{error}</div>
+        <div className="bg-red-50 dark:bg-red-900/20 text-danger text-sm px-3 py-2 rounded-lg">{error}</div>
       )}
 
       <Button type="submit" className="w-full" disabled={loading}>
@@ -89,15 +82,14 @@ export default function LoginForm() {
       </Button>
 
       <div className="text-center">
-        <button type="button" className="text-sm text-primary hover:text-primary-dark cursor-pointer">
+        <button type="button" onClick={() => alert('Contacta al administrador para restablecer tu contraseña')} className="text-sm text-primary hover:text-primary-dark cursor-pointer">
           ¿Olvidaste tu contraseña?
         </button>
       </div>
 
-      <div className="text-center text-xs text-text-secondary pt-2 border-t border-gray-100">
+      <div className="text-center text-xs text-text-secondary pt-2 border-t border-gray-100 dark:border-gray-700">
         <p className="mb-1 font-medium">Demo:</p>
-        <p>admin@agendia.com / admin</p>
-        <p>dr@agendia.com / 1234</p>
+        <p>admin@agendia.com / Admin123!</p>
       </div>
     </form>
   )

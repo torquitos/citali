@@ -1,4 +1,4 @@
-import { createContext, useState, useCallback } from 'react'
+import { createContext, useState, useCallback, useMemo } from 'react'
 
 export const ToastContext = createContext(null)
 
@@ -15,11 +15,11 @@ export function ToastProvider({ children }) {
     }, duration)
   }, [])
 
-  const toast = {
+  const toast = useMemo(() => ({
     success: (msg) => addToast(msg, 'success'),
     error: (msg) => addToast(msg, 'error'),
     info: (msg) => addToast(msg, 'info'),
-  }
+  }), [addToast])
 
   return (
     <ToastContext.Provider value={{ toast, toasts }}>
@@ -28,7 +28,7 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all animate-slide-up ${
+            className={`px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all animate-slide-in ${
               t.type === 'success' ? 'bg-secondary' :
               t.type === 'error' ? 'bg-danger' : 'bg-primary'
             }`}

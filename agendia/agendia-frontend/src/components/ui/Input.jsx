@@ -16,7 +16,7 @@ export default function Input({ label, error, icon: Icon, className, ...props })
           className={clsx(
             'w-full rounded-lg border bg-surface px-3 py-2 text-sm text-text placeholder-text-secondary transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary',
             Icon && 'pl-10',
-            error ? 'border-danger focus:ring-danger' : 'border-gray-300',
+            error ? 'border-danger focus:ring-danger' : 'border-gray-300 dark:border-gray-600',
             className
           )}
           {...props}

@@ -4,7 +4,7 @@ const variants = {
   primary: 'bg-primary hover:bg-primary-dark text-white',
   secondary: 'bg-secondary hover:bg-secondary-dark text-white',
   danger: 'bg-danger hover:bg-red-700 text-white',
-  ghost: 'bg-transparent hover:bg-gray-100 text-text',
+  ghost: 'bg-transparent hover:bg-gray-100 dark:hover:bg-gray-700 text-text',
 };
 
 const sizes = {

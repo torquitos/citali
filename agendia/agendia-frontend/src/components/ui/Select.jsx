@@ -9,7 +9,7 @@ export default function Select({ label, error, options = [], placeholder, classN
       <select
         className={clsx(
           'w-full rounded-lg border bg-surface px-3 py-2 text-sm text-text transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary',
-          error ? 'border-danger focus:ring-danger' : 'border-gray-300',
+          error ? 'border-danger focus:ring-danger' : 'border-gray-300 dark:border-gray-600',
           className
         )}
         {...props}

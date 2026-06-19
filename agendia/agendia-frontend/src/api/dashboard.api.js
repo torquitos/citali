@@ -1,16 +1,5 @@
-import api from './axios';
+import api from './axios'
 
-export const resumen = async () => {
-  const { data } = await api.get('/dashboard/resumen');
-  return data;
-};
-
-export const citasHoy = async () => {
-  const { data } = await api.get('/dashboard/citas-hoy');
-  return data;
-};
-
-export const estadisticasSemanales = async () => {
-  const { data } = await api.get('/dashboard/estadisticas-semanales');
-  return data;
-};
+export const obtenerResumen = () => api.get('/dashboard/resumen')
+export const obtenerCitasHoy = () => api.get('/dashboard/citas-hoy')
+export const obtenerEstadisticasSemanales = () => api.get('/dashboard/estadisticas-semanales')
